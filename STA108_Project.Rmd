@@ -1,0 +1,195 @@
+---
+title: "STA 108-001 Project (CDI Data)"
+date: "Instructor: L. Cui"
+author: "Stella Liu"
+output:
+  pdf_document: default
+  html_document: default
+---
+```{r, results='asis', echo=FALSE}
+cat("\\newpage") #new page
+```
+
+# I: Introduction 
+
+Using the CDI data set, this report analyzes the relationship between the percent of the adult population in a county with at least a bachelor's degree (independent variable X) and the total personal income in dollars (dependent variable Y). The data will be grouped based on the four geographical regions. Using a Normal  Regression Model, we will observe the linear relationship and answer questions for each area. 
+
+# II: Summary 
+
+After categorizing the data based on geographical regions, we can present each group with scatter plots. The scatter plots can be found below in the plot appendix. With five number summaries, we can observe the minimum, first quartile, median, third quartile, and maximum value for each region's data. A numerical finding that is particularly interesting is, that the minimum value for the South group is significantly lower than other minimum values, standing at a mere 8899.0 while others range from 11000 to 12800. But the maximum is around the same, at around 32000. This might suggest it has a wider range and is prone to having outliers. 
+
+```{r include=FALSE}
+#Importing CDI dataset
+CDI <- read.csv("C:/Users/stela/Downloads/STA 108/CDI.csv")
+
+#Naming variables 
+names(CDI) = c("Y","X","region")
+
+#regions
+CDI_NE <- subset(CDI, region == "NE") #North east region
+CDI_NC <- subset(CDI, region == "NC") #North central region
+CDI_S <- subset(CDI, region == "S") #South region
+CDI_W <- subset(CDI, region == "W") #West region
+
+```
+
+# III: Data Preparation 
+
+To ensure our data is good to use and will not distort the fitted regression model, we use the scatter plots to visually examine the spread of each group of data. Through analyzing the scatter plot and the box plot, we can identify outliers that skew the distribution and remove them. The plots in the plot appendix show a comparison between the box plot before removing outliers and after transforming the data. For North East, we removed 11 outliers, North Central 20, South 19, and West 8. The rows with those outliers in them are:
+
+```{r include=FALSE}
+#North east
+outlier1 = which(CDI_NE$X<40 & CDI_NE$Y>30000 | CDI_NE$X>30 & CDI_NE$Y<25000) #identify outliers 
+CDI_NE2=CDI_NE[-outlier1,] #remove outliers
+
+#North central 
+outlier2 = which(CDI_NC$Y>22500 | CDI_NC$X>25 & CDI_NC$Y<18000 | CDI_NC$X<20 & CDI_NC$Y>20000 | CDI_NC$X>35 & CDI_NC$Y>20000 | CDI_NC$Y<14000) #identify outliers
+CDI_NC2=CDI_NC[-outlier2,] #remove outliers
+
+#South
+outlier3 = which(CDI_S$Y>22000 | CDI_S$X>35 & CDI_S$Y<17000 | CDI_S$X<20 & CDI_S$Y>21000 | CDI_S$X>45) #identify outliers
+CDI_S2=CDI_S[-outlier3,] #remove outliers
+
+#West
+outlier4 = which(CDI_W$Y>25000 | CDI_W$X>20 &CDI_W$Y<14000) #identify outliers 
+CDI_W2=CDI_W[-outlier4,] #remove outliers
+
+```
+```{r echo=FALSE}
+outlier1
+outlier2
+outlier3
+outlier4
+
+```
+
+# IV: Model fitting
+
+Regressing the response variable to the explanatory variable for each region, we have four sets of data and four corresponding plots for residuals vs fitted values. Plots can be found in the plot appendix. After calculation, the $\sigma^2$ for the four sets is 3574803 for North East, 1400828 for North Central, 3299353 for South, and 3822109 for West. Comparing these data, the North Central region's data has the least deviation from the mean, having smaller variability and a narrow spread. However, we conclude the best region would be the North East, as it has the greatest $R^2$ value, standing at 0.7198685, indicating that 71.99% of the variability in the total personal income in dollars (Y) can be explained by the linear association between said income and the percent of the adult population with at least a bachelor's degree (X). We will continue model diagnostics and interpretations with this model. 
+
+```{r include=FALSE}
+#NE
+model1=lm(CDI_NE2$Y~CDI_NE2$X, data=CDI_NE2)
+#sigma squared (MSE)
+mse1=sum(model1$residuals^2)/df.residual(model1)
+#r squared
+r.sqr1=summary(model1)$r.squared 
+
+#NC
+model2=lm(CDI_NC2$Y~CDI_NC2$X, data=CDI_NC2)
+#sigma squared (MSE)
+mse2=sum(model2$residuals^2)/df.residual(model2)
+#r squared
+r.sqr2=summary(model2)$r.squared 
+
+#S
+model3=lm(CDI_S2$Y~CDI_S2$X, data=CDI_S2)
+#sigma squared (MSE)
+mse3=sum(model3$residuals^2)/df.residual(model3)
+#r squared
+r.sqr3=summary(model3)$r.squared 
+
+#W
+model4=lm(CDI_W2$Y~CDI_W2$X, data=CDI_W2)
+#sigma squared (MSE)
+mse4=sum(model4$residuals^2)/df.residual(model4)
+#r squared
+r.sqr4=summary(model4)$r.squared 
+
+```
+
+# V: Model Diagnostics 
+
+Focusing on the North East region's data, we perform diagnostics with residuals vs fitted value plot, Q-Q plot of residuals, and the box plot, examining the residual and variance. On the box plot and regression line, the data forms a positive linear trend with no apparent outliers. On the residuals vs fitted plot, there is no clear pattern and there is constant variance evenly spread. Lastly, the Q-Q plot shows heavy tails. Because of this, the assumptions of Normal linear regression do not hold and normality is violated. 
+
+# VI: Interpretation 
+
+The coefficients are $\beta_0=9798.718$ and $\beta_1=490.6978$ at a significance level of 0.10. $\beta_0$ indicates when there is 0 percent of the adult population with a bachelor's degree, the total personal income in dollars would be 9798.718 dollars. $\beta_1$ indicates the slope, meaning the model predicts that total personal income increases by approximately 490.6978 dollars as the adult population in that county with at least a bachelor's degree increases by 1 percent on average.
+
+The confidence intervals for parameters are 8914.544 to 10682.892 for $\beta_0$, and 449.0363 to 532.3593 for $\beta_1$. This indicates we are 90% confident that the true intercept is between 8914.544 and 10682.892. And we are 90% confident that the true slope is between 449.0363 and 532.3593.
+
+The $R^2$ is 0.7198685, signifying that 71.99% of the variability in the total personal income in dollars (Y) can be explained by the linear association between the income and the percent of the adult population with at least a bachelor's degree (X). 
+
+```{r include=FALSE}
+#coefficients 
+n=nrow(CDI_NE2)
+b1=sum((CDI_NE2$X-mean(CDI_NE2$X))*(CDI_NE2$Y-mean(CDI_NE2$Y)))/sum((CDI_NE2$X-mean(CDI_NE2$X))^2) 
+b0=mean(CDI_NE2$Y)-b1*mean(CDI_NE2$X)
+
+#standard errors
+seb0=684.86      
+seb1=32.27      
+
+#confidence intervals 
+CI.bo=c(b0-qt(0.1,n-2,lower.tail=FALSE)*seb0, b0+qt(0.1,n-2,lower.tail=FALSE)*seb0)
+CI.b1=c(b1-qt(0.1,n-2,lower.tail=FALSE)*seb1, b1+qt(0.1,n-2,lower.tail=FALSE)*seb1)
+
+```
+
+# VII: Conclusion 
+
+In our linear regression model, the four regions had significantly varying $\sigma^2$ and $R^2$ values. Despite having a wide deviation, the large $R^2$ values indicate more of the variation being explained. This shows how one value is not enough to judge the set of data and the importance of looking at the bigger picture. One limitation of the model is it is sensitive to outliers and simplicity. When preparing the data, a fair amount of outliers was removed from each group, which may affect the results.
+
+```{r, results='asis', echo=FALSE}
+cat("\\newpage") #new page
+
+```
+
+# Appendix: Tables and Plots 
+```{r echo=FALSE}
+#plot formatting
+par(mfrow=c(1,2)) #2 plots
+
+#scatter plots 
+plot(CDI_NE$X,CDI_NE$Y,main="Scatterplot North East",xlab="Degree", ylab="Income",col="black") #NE
+plot(CDI_NC$X,CDI_NC$Y,main="Scatterplot North Central",xlab="Degree", ylab="Income",col="black") #NC
+plot(CDI_S$X,CDI_S$Y,main="Scatterplot South",xlab="Degree", ylab="Income",col="black") #S
+plot(CDI_W$X,CDI_W$Y,main="Scatterplot West",xlab="Degree", ylab="Income",col="black") #W
+
+#five number summaries 
+fivenum(CDI_NE$Y)
+fivenum(CDI_NC$Y)
+fivenum(CDI_S$Y)
+fivenum(CDI_W$Y)
+
+#plot formatting
+par(mfrow=c(1,2)) #2 plots
+
+#North east
+boxplot(CDI_NE$Y, main="Boxplot North East") #box plot NE
+boxplot(CDI_NE2$Y, main="New Boxplot North East") #New box plot NE
+
+#North central 
+boxplot(CDI_NC$Y, main="Boxplot North Central") #box plot NC
+boxplot(CDI_NC2$Y, main="New Boxplot North Central") #New box plot NC
+
+#South
+boxplot(CDI_S$Y, main="Boxplot South") #box plot S
+boxplot(CDI_S2$Y, main="New Boxplot South") #New box plot S
+
+#West
+boxplot(CDI_W$Y, main="Boxplot West") #box plot W
+boxplot(CDI_W2$Y, main="New Boxplot West") #New box plot W
+
+plot(model1, which=1, title ("North East Residuals vs Fitted"))
+plot(model2, which=1, title ("North Central Residuals vs Fitted"))
+plot(model3, which=1, title ("South Residuals vs Fitted"))
+plot(model4, which=1, title ("West Residuals vs Fitted"))
+
+#model diagnostics for NE
+plot(CDI_NE2$X, CDI_NE2$Y, main = "New North East data", xlab = "degree", ylab = "income")
+abline(model1$coefficients, col = "red")
+plot(model1, which=2, title("North East Q-Q Residuals"))
+
+summary(model1)
+
+```
+
+```{r, results='asis', echo=FALSE}
+cat("\\newpage") #new page
+
+```
+
+# Appendix: R codes 
+```{r, ref.label=knitr::all_labels(),echo=TRUE,eval=FALSE}
+```
